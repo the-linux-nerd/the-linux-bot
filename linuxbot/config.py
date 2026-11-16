@@ -195,6 +195,7 @@ class NickServConfig:
                             # "IDENTIFY {account} {password}"; oppure un testo a piacere
     account: str = ""       # account registrato (default: identity.nick)
     services: str = "auto"  # auto (chiede la versione a NickServ) | anope | atheme | other
+    services_recheck_days: float = 30.0  # con "auto": ogni quanti giorni richiedere la versione (0 = sempre)
     regain: bool = True     # se il nick principale è occupato, se lo riprende dopo l'identificazione
     regain_commands: list[str] = field(default_factory=list)  # comandi personalizzati, provati in ordine
     wait: float = 15.0  # attesa massima della conferma prima di entrare comunque nei canali
@@ -1184,7 +1185,7 @@ def parse_config(data: Any, path: Path | None = None) -> Config:
     _check_keys(sasl_d, {"enabled", "username", "password"}, "auth.sasl")
     ns_d = _section(auth_d, "nickserv", "auth.")
     _check_keys(ns_d, {"enabled", "password", "service", "command", "wait", "wait_for_login",
-                       "success_pattern", "failure_pattern", "account", "services", "regain", "regain_commands"},
+                       "success_pattern", "failure_pattern", "account", "services", "services_recheck_days", "regain", "regain_commands"},
                 "auth.nickserv")
     ns_defaults = NickServConfig()
     for key in ("success_pattern", "failure_pattern"):
@@ -1208,6 +1209,7 @@ def parse_config(data: Any, path: Path | None = None) -> Config:
             command=str(ns_d.get("command", "auto")),
             account=str(ns_d.get("account") or identity.nick),
             services=str(ns_d.get("services", "auto")).lower(),
+            services_recheck_days=float(ns_d.get("services_recheck_days", ns_defaults.services_recheck_days)),
             regain=bool(ns_d.get("regain", True)),
             regain_commands=[str(c) for c in _as_list(ns_d.get("regain_commands"))],
             wait=float(ns_d.get("wait", ns_defaults.wait)),

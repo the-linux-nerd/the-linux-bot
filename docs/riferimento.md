@@ -62,6 +62,7 @@ Convenzioni:
 | `auth.nickserv.service` | testo | `NickServ` | nick di NickServ |
 | `auth.nickserv.command` | testo | `auto` | `auto` = `IDENTIFY {password}` o, da un nick alternativo, `IDENTIFY {account} {password}`; oppure un comando a piacere |
 | `auth.nickserv.services` | testo | `auto` | `auto` (lo chiede a NickServ), `anope`, `atheme`, `other` |
+| `auth.nickserv.services_recheck_days` | numero | `30` | con `auto`: i services trovati si ricordano per server e la versione si richiede solo dopo questi giorni; se NickServ non risponde valgono `other`. `0` = la chiede a ogni connessione |
 | `auth.nickserv.regain` | sì/no | `true` | se il nick principale è occupato se lo riprende (REGAIN/RECOVER/GHOST) |
 | `auth.nickserv.regain_commands` | lista | automatico | comandi da provare in ordine, es. `["GHOST {nick} {password}"]` |
 | `auth.nickserv.wait_for_login` | sì/no | `true` | entra nei canali solo dopo la conferma di NickServ |

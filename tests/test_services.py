@@ -3,6 +3,7 @@ import base64
 import unittest
 
 from linuxbot.config import ConfigError, parse_config
+from linuxbot.memory import Memory
 from tests.helpers import make_bot
 
 NICKSERV = """
@@ -170,3 +171,51 @@ class ServicesTest(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ServicesCacheTest(unittest.IsolatedAsyncioTestCase):
+    """La versione dei services si chiede una volta e si ricorda per server."""
+
+    def connect(self, memory, extra=""):
+        bot = make_bot(NICKSERV + "  sasl: {enabled: false}\n" + extra)
+        bot.memory = memory
+        bot.SERVICES_NO_REPLY = 0.2
+        bot.registered = False
+        bot._register()
+        bot.handle_line(f":srv 001 {bot.nick} :Welcome")
+        bot.handle_line(f":srv 376 {bot.nick} :End of MOTD")
+        return bot
+
+    async def test_reply_is_remembered(self):
+        memory = Memory(":memory:")
+        bot = self.connect(memory)
+        self.assertIn("PRIVMSG NickServ \x01VERSION\x01", bot.take())
+        bot.handle_line(":NickServ!s@services NOTICE Bot :\x01VERSION Anope-2.0.14 -- services.example.org\x01")
+        self.assertEqual(memory.state_get("services:irc.test")["kind"], "anope")
+        again = self.connect(memory)                                   # riconnessione: non lo richiede
+        self.assertNotIn("PRIVMSG NickServ \x01VERSION\x01", again.take())
+        self.assertEqual(again.services_kind, "anope")
+
+    async def test_no_reply_means_other_and_is_remembered(self):
+        memory = Memory(":memory:")
+        bot = self.connect(memory)
+        bot.take()
+        for _ in range(40):
+            if memory.state_get("services:irc.test"):
+                break
+            await asyncio.sleep(0.05)
+        self.assertEqual(memory.state_get("services:irc.test")["kind"], "other")
+        self.assertEqual(bot.services_kind, "other")
+        self.assertNotIn("PRIVMSG NickServ \x01VERSION\x01", self.connect(memory).take())
+
+    async def test_asks_again_after_recheck_days(self):
+        memory = Memory(":memory:")
+        bot = self.connect(memory)
+        memory.state_set("services:irc.test", {"kind": "atheme", "version": "", "checked": bot.wallclock() - 31 * 86400})
+        self.assertIn("PRIVMSG NickServ \x01VERSION\x01", self.connect(memory).take())
+
+    async def test_recheck_zero_always_asks(self):
+        memory = Memory(":memory:")
+        memory.state_set("services:irc.test", {"kind": "atheme", "version": "", "checked": 1000.0})
+        bot = self.connect(memory, "  nickserv: {enabled: true, password: pw, services_recheck_days: 0}\n")
+        self.assertIn("PRIVMSG NickServ \x01VERSION\x01", bot.take())

@@ -3,7 +3,9 @@
 Il bot non ha bisogno di sapere quali services usa il server:
 - se il server offre SASL, si identifica lì (con la password di NickServ) e il nick non conta;
 - altrimenti manda ``IDENTIFY <account> <password>``, accettato da Anope e Atheme da qualunque nick;
-- chiede la versione a NickServ (CTCP VERSION) per sapere se è Anope o Atheme;
+- chiede la versione a NickServ (CTCP VERSION) per sapere se è Anope o Atheme, e la ricorda nel database
+  per server: la richiede solo ogni ``services_recheck_days`` giorni, per controllo (se NickServ non
+  risponde li segna come "other", così non glielo chiede a ogni connessione);
 - se ha dovuto usare un nick alternativo, se lo riprende con il comando giusto (REGAIN per Atheme,
   RECOVER per Anope) o, se non li riconosce, provando REGAIN, RECOVER e GHOST finché uno funziona.
 """
@@ -35,6 +37,7 @@ UNKNOWN_COMMAND = re.compile(r"(?i)(unknown command|invalid command|is not a val
 
 class ServicesMixin:
     REGAIN_WAIT = 4.0  # secondi di attesa della risposta di NickServ a ogni tentativo
+    SERVICES_NO_REPLY = 30.0  # secondi: se NickServ non dice la sua versione, i services sono "other"
     services_kind: str           # anope | atheme | other | "" (non ancora noto)
     services_version: str
     _logged_in: bool
@@ -64,7 +67,13 @@ class ServicesMixin:
         if ns.services != "auto":
             self._set_services(ns.services, "")
         elif ns.enabled or self.config.auth.sasl.enabled:
-            self.send(build_line("PRIVMSG", ns.service, "\x01VERSION\x01"))
+            cached = self._services_cached()
+            if cached is not None:
+                log.debug("Services di %s già noti: %s", self.config.server.host, cached["kind"])
+                self._set_services(cached["kind"], cached.get("version", ""))
+            else:
+                self.send(build_line("PRIVMSG", ns.service, "\x01VERSION\x01"))
+                self._spawn(self._services_no_reply(self._services_known), background=True)
         else:
             self._services_known.set()
         if ns.enabled and not self._sasl_ok:
@@ -79,6 +88,44 @@ class ServicesMixin:
         if self._services_known is not None:
             self._services_known.set()
 
+    # ------------------------------------------------------------------ services ricordati per server
+
+    def _services_key(self: "Bot") -> str:
+        return "services:" + irc_lower(self.config.server.host)
+
+    def _services_cached(self: "Bot") -> "dict | None":
+        """I services salvati per questo server, se il controllo non è ancora scaduto."""
+        days = self.config.auth.nickserv.services_recheck_days
+        if self.memory is None or days <= 0:
+            return None
+        entry = self.memory.state_get(self._services_key())
+        if not isinstance(entry, dict) or entry.get("kind") not in REGAIN_COMMANDS:
+            return None
+        if self.wallclock() - float(entry.get("checked", 0)) > days * 86400:
+            return None
+        return entry
+
+    def _services_remember(self: "Bot", kind: str, version: str) -> None:
+        if self.memory is None or self.config.auth.nickserv.services_recheck_days <= 0:
+            return
+        key = self._services_key()
+        old = self.memory.state_get(key)
+        if isinstance(old, dict) and old.get("kind") and old["kind"] != kind:
+            log.info("I services di %s sono cambiati: %s -> %s", self.config.server.host, old["kind"], kind)
+        self.memory.state_set(key, {"kind": kind, "version": version, "checked": self.wallclock()})
+
+    async def _services_no_reply(self: "Bot", event: "asyncio.Event | None") -> None:
+        if event is None:
+            return
+        try:
+            await asyncio.wait_for(event.wait(), timeout=self.SERVICES_NO_REPLY)
+        except asyncio.TimeoutError:
+            if event is self._services_known and not event.is_set():  # stessa connessione, ancora nessuna risposta
+                log.info("NickServ non risponde alla richiesta di versione: services \"other\" "
+                         "(lo richiedo fra %g giorni)", self.config.auth.nickserv.services_recheck_days)
+                self._set_services("other", "")
+                self._services_remember("other", "")
+
     def _services_notice(self: "Bot", text: str) -> bool:
         """Gestisce una NOTICE di NickServ. True se era la risposta alla richiesta di versione."""
         if text.startswith("\x01VERSION"):
@@ -87,6 +134,7 @@ class ServicesMixin:
             kind = "anope" if "anope" in low else "atheme" if "atheme" in low else "other"
             if self.config.auth.nickserv.services == "auto":
                 self._set_services(kind, version)
+                self._services_remember(kind, version)
             return True
         self._nickserv_notices.append(text)
         return False

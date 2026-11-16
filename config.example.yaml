@@ -63,6 +63,7 @@ auth:
     password: ${LINUXBOT_NICKSERV_PASSWORD:-cambiami}
     command: auto            # oppure un testo, es. "IDENTIFY {account} {password}"
     services: auto           # auto | anope | atheme | other
+    services_recheck_days: 30  # con auto: li ricorda e li richiede solo dopo tanti giorni
     regain: true             # riprendersi il nick principale se è occupato
     # regain_commands: ["GHOST {nick} {password}"]   # per services particolari
     # Il bot entra nei canali solo dopo la conferma (e dopo aver ripreso il nick),
