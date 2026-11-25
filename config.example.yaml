@@ -255,6 +255,21 @@ search:
   # texts: { result: "[{label}] {title} {meta}{link}" }
 
 # -----------------------------------------------------------------------------
+# Video nuovi dai canali YouTube: il bot legge il feed pubblico di ogni canale
+# ( senza chiave API ) e annuncia i video usciti da poco, una volta sola per
+# canale IRC. Si usa con l'azione videos in un'attività programmata ( sotto ).
+# id = l'ID del canale ( UC..., non l'handle @nome ); label sostituisce il nome.
+# -----------------------------------------------------------------------------
+videos:
+  enabled: false
+  channels:
+    - { id: "UCkplmjzSIc9iTF0bs0tIiXQ", label: "The Linux Nerd" }
+  shorts: false              # false = solo video lunghi ( niente short e dirette )
+  max_age_hours: 24          # annuncia solo i video usciti nelle ultime 24 ore
+  announce_on_start: false   # il primo giro in un canale segna i video senza annunciarli
+  # text: "🎬 Nuovo video su {channel}: {title} 🔗 {link}"
+
+# -----------------------------------------------------------------------------
 # Karma: "mario++" / "mario--" (o "grazie mario") nei canali, punteggi permanenti
 # nel database, !karma, !top. Un ban (messo dal bot o a mano) azzera il karma.
 # -----------------------------------------------------------------------------
@@ -293,6 +308,12 @@ schedules:
           size: 10
           skip_empty: true       # se nessuno ha karma, non scrive niente
           text: "🏆 Top ten del karma{where}{late}: {list}. Grazie a tutti per l'aiuto! nick++ per ringraziare."
+
+  # Video nuovi dei canali della sezione videos, controllati ogni 15 minuti.
+  - name: video-nuovi
+    every: 15m
+    channels: ["#linux"]
+    actions: [videos]
 
   # Copia di sicurezza del database (karma, ban, memoria) ogni notte, tenendo le
   # ultime 14. Se il PC è spento alle 4, la fa appena si riaccende (entro un giorno).

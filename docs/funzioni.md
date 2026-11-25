@@ -309,6 +309,34 @@ schedules:
 Per provarla subito: `!esegui notizie` ( l'azione `schedule_run` ), che però conta come una
 notizia della giornata.
 
+## Video nuovi dai canali YouTube
+
+L'azione `videos` legge il feed pubblico di ogni canale della sezione `videos` e annuncia nel
+canale IRC i video usciti nelle ultime `max_age_hours` ore che lì non ha ancora annunciato.
+
+- Con `shorts: false` ( il predefinito ) legge la playlist dei soli video lunghi, così short e
+  dirette non si annunciano.
+- Niente chiave API, ma servono gli ID dei canali ( `UC...`: "Condividi canale" -> "Copia ID
+  canale" ), non gli handle `@nome`.
+- Al primo giro in un canale IRC i video recenti si segnano senza annunciarli, così attivarlo non
+  riversa nel canale i video del giorno ( `announce_on_start: true` per annunciarli comunque ).
+- Lo stato sta nel database ( chiave `videos` ) e regge i riavvii; più canali IRC nella stessa
+  attività ricevono gli stessi video con una sola lettura dei feed.
+
+```yaml
+videos:
+  enabled: true
+  channels:
+    - { id: "UCkplmjzSIc9iTF0bs0tIiXQ", label: "The Linux Nerd" }
+
+schedules:
+  - name: video-nuovi
+    every: 15m
+    channels: ["#the-linux-nerd"]
+    actions:
+      - videos
+```
+
 ## Memoria: "seen", chi è passato, messaggi lasciati
 
 Con `memory.enabled: true` il bot salva in un database SQLite (`memory.database`, relativo alla

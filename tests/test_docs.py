@@ -40,6 +40,7 @@ def expected_options() -> set[str]:
         "search": fields(c.SearchConfig),
         "search.providers[]": fields(c.SearchProvider, {"host"}),
         "news": fields(c.NewsConfig),
+        "videos": fields(c.VideosConfig),
         "karma": fields(c.KarmaConfig),
         "schedules[]": fields(c.ScheduleConfig),
         "logging": fields(c.LoggingConfig, {"file", "alerts", "chatlog", "levels"}),

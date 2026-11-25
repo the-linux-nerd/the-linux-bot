@@ -52,6 +52,7 @@ ACTIONS = {
     "explain": "il bot spiega sé stesso, un comando o un argomento",
     "search": "cerca risposte su Stack Overflow, unix.SE, ArchWiki...",
     "news": "racconta la notizia più importante dei feed (sezione news, modello OpenAI)",
+    "videos": "annuncia i video nuovi dei canali YouTube della sezione videos",
     "karma_change": "dà o toglie punti karma a un utente",
     "karma_show": "mostra il karma di un utente",
     "karma_top": "classifica del karma",
@@ -490,6 +491,39 @@ def _parse_news(data: dict) -> NewsConfig:
         raise ConfigError("news.feeds: deve essere una lista di URL")
     cfg.max_age_hours, cfg.timeout = float(cfg.max_age_hours), float(cfg.timeout)
     cfg.max_candidates = int(cfg.max_candidates)
+    return cfg
+
+
+@dataclass
+class VideosConfig:
+    enabled: bool = False
+    channels: list = field(default_factory=list)  # ID dei canali YouTube (UC...), o {id, label}
+    shorts: bool = False              # false = solo i video lunghi, senza short e dirette
+    max_age_hours: float = 24.0       # si annunciano solo i video usciti nelle ultime N ore
+    announce_on_start: bool = False   # al primo giro in un canale segna i video recenti senza annunciarli
+    timeout: float = 15.0             # per feed
+    text: str = "🎬 Nuovo video su {channel}: {title} 🔗 {link}"
+
+
+def _parse_videos(data: dict) -> VideosConfig:
+    sd = _section(data, "videos", "")
+    _check_keys(sd, set(VideosConfig.__dataclass_fields__), "videos")
+    cfg = VideosConfig(**sd)
+    if not isinstance(cfg.channels, list):
+        raise ConfigError("videos.channels: deve essere una lista di ID di canali YouTube")
+    channels = []
+    for i, ch in enumerate(cfg.channels):
+        ch = {"id": ch} if isinstance(ch, str) else ch
+        if not isinstance(ch, dict):
+            raise ConfigError(f"videos.channels[{i}]: ID del canale (UC...) o mappa {{id, label}}")
+        _check_keys(ch, {"id", "label"}, f"videos.channels[{i}]")
+        cid = str(ch.get("id") or "")
+        if not re.fullmatch(r"UC[\w-]{22}", cid):
+            raise ConfigError(f"videos.channels[{i}].id: serve l'ID del canale, UC più 22 caratteri "
+                              "( \"Condividi canale\" -> \"Copia ID canale\" ), non l'handle @nome")
+        channels.append({"id": cid, "label": str(ch.get("label") or "")})
+    cfg.channels = channels
+    cfg.max_age_hours, cfg.timeout = float(cfg.max_age_hours), float(cfg.timeout)
     return cfg
 
 
@@ -933,6 +967,7 @@ class Config:
     about: AboutConfig = field(default_factory=AboutConfig)
     search: SearchConfig = field(default_factory=SearchConfig)
     news: NewsConfig = field(default_factory=NewsConfig)
+    videos: VideosConfig = field(default_factory=VideosConfig)
     karma: KarmaConfig = field(default_factory=KarmaConfig)
     schedules: list[ScheduleConfig] = field(default_factory=list)
     channel_management: ChannelManagementConfig = field(default_factory=ChannelManagementConfig)
@@ -1148,7 +1183,7 @@ def parse_config(data: Any, path: Path | None = None) -> Config:
         raise ConfigError("il file di configurazione deve contenere una mappa YAML")
     data = _expand_env(data)
     _check_keys(data, {"server", "identity", "auth", "channels", "admins", "behavior", "variables",
-                       "greetings", "responses", "commands", "events", "logging", "memory", "bans", "self_op", "about", "search", "news", "karma", "schedules",
+                       "greetings", "responses", "commands", "events", "logging", "memory", "bans", "self_op", "about", "search", "news", "videos", "karma", "schedules",
                        "channel_management", "channel_templates"}, "<radice>")
 
     # server
@@ -1396,7 +1431,7 @@ def parse_config(data: Any, path: Path | None = None) -> Config:
         server=server, identity=identity, auth=auth, channels=channels,
         admins=[str(a) for a in _as_list(data.get("admins"))], behavior=behavior,
         variables=variables, greetings=greetings, responses=responses, commands=commands,
-        events=events, logging=_parse_logging(data), memory=_parse_memory(data), bans=_parse_bans(data), self_op=_parse_self_op(data), about=_parse_about(data), search=_parse_search(data), news=_parse_news(data), karma=_parse_karma(data), schedules=_parse_schedules(data),
+        events=events, logging=_parse_logging(data), memory=_parse_memory(data), bans=_parse_bans(data), self_op=_parse_self_op(data), about=_parse_about(data), search=_parse_search(data), news=_parse_news(data), videos=_parse_videos(data), karma=_parse_karma(data), schedules=_parse_schedules(data),
         channel_management=management, channel_templates=templates,
         path=path,
     )

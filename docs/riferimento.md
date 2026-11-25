@@ -24,7 +24,7 @@ Convenzioni:
 [admins](#admins) · [behavior](#behavior) · [variables](#variables) ·
 [greetings](#greetings) · [responses](#responses) · [commands](#commands) ·
 [events](#events) · [memory](#memory) · [bans](#bans) · [self_op](#self_op) ·
-[about](#about) · [search](#search) · [news](#news) · [karma](#karma) · [schedules](#schedules) ·
+[about](#about) · [search](#search) · [news](#news) · [videos](#videos) · [karma](#karma) · [schedules](#schedules) ·
 [logging](#logging) · [azioni](#azioni) · [variabili](#variabili-nei-testi) ·
 [testi predefiniti](#testi-predefiniti)
 
@@ -331,6 +331,21 @@ un'attività programmata (vedi [funzioni](funzioni.md#notizie-dai-feed)).
 | `news.timeout` | secondi | `15` | per feed; la richiesta al modello ha il quadruplo |
 | `news.text` | testo | `📰 {title}` / `{summary}` / `🔗 {source}: {link}` | messaggio, su tre righe; variabili `{title}`, `{summary}`, `{source}`, `{link}` |
 
+## videos
+
+Video nuovi dei canali YouTube, annunciati con l'azione `videos` in un'attività programmata
+(vedi [funzioni](funzioni.md#video-nuovi-dai-canali-youtube)). Legge i feed pubblici: niente chiave API.
+
+| Chiave | Tipo | Predefinito | Significato |
+|---|---|---|---|
+| `videos.enabled` | sì/no | `false` | attiva l'azione `videos` |
+| `videos.channels` | lista | nessuno | canali YouTube da seguire: l'ID `UC...` oppure `{id, label}`; `label` sostituisce il nome del canale nel messaggio |
+| `videos.shorts` | sì/no | `false` | `false` = solo i video lunghi ( niente short e dirette ) |
+| `videos.max_age_hours` | ore | `24` | si annunciano solo i video usciti nelle ultime N ore |
+| `videos.announce_on_start` | sì/no | `false` | al primo giro in un canale IRC annuncia anche i video recenti, invece di segnarli in silenzio |
+| `videos.timeout` | secondi | `15` | per feed |
+| `videos.text` | testo | `🎬 Nuovo video su {channel}: {title} 🔗 {link}` | messaggio; variabili `{channel}`, `{title}`, `{link}`, `{id}` |
+
 ## karma
 
 | Chiave | Tipo | Predefinito | Significato |
@@ -440,6 +455,7 @@ Senza indicazioni il canale è quello del messaggio e il nick quello di chi l'ha
 | `explain` | `explain: "{args}"` | `{topic, method}`; vuoto = presentazione |
 | `search` | `search: "{args}"` | `{query, providers}` |
 | `news` | `news` | `{to, text}`: la notizia più importante dei feed, mai la stessa nella giornata |
+| `videos` | `videos` | `{to, text}`: i video nuovi dei canali di `videos.channels`, ognuno una volta sola per canale |
 | `karma_change` | `karma_change: "{arg1}"` | `{nick, delta: 1\|-1, quiet}` |
 | `karma_show` | `karma_show: "{target}"` | `{nick}` |
 | `karma_top` | `karma_top` | `{size, worst, skip_empty, text}` |
