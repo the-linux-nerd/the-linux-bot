@@ -666,7 +666,7 @@ commands:
     usage: "[comando|argomento]"
     examples: ["{prefix}help", "{prefix}help seen", "{prefix}help moderazione"]
     actions:
-      - help: notice                 # notice (default) oppure say
+      - help: private              # private ( query ), notice oppure say
 
   regole:
     aliases: [rules]

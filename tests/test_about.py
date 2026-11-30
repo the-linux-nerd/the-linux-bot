@@ -118,5 +118,18 @@ class AboutTest(unittest.IsolatedAsyncioTestCase):
                 parse_config({**base, "about": bad})
 
 
+class HelpPrivateTest(unittest.IsolatedAsyncioTestCase):
+    async def test_help_in_query_with_redirect(self):
+        bot = make_bot(ABOUT.replace("commands:\n", "commands:\n  help: {actions: [{help: private}]}\n"))
+        joined(bot)
+        bot.take()
+        bot.handle_line(":normal!n@h PRIVMSG #linux :!help")
+        await bot.drain()
+        out = bot.take()
+        self.assertTrue(out[0].startswith("PRIVMSG normal :Comandi:"), out)
+        self.assertTrue(out[-1].startswith("PRIVMSG #linux :normal:"), out)
+        self.assertFalse(any(l.startswith("NOTICE") for l in out))
+
+
 if __name__ == "__main__":
     unittest.main()
