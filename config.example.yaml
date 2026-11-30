@@ -974,6 +974,10 @@ commands:
           reason: "{rest}"
   canary:
     description: "Verifica il warrant canary di Riseup ( firma e data del rinnovo )"
+    examples: ["{prefix}canary"]
+    details:
+      - "Scarica https://riseup.net/canary, verifica la firma GPG con la chiave di Riseup e controlla che sia stato rifirmato all'ultima scadenza ( 1 febbraio, maggio, agosto, novembre; tolleranza 14 giorni )."
+      - "Un canary non rinnovato vuol dire che Riseup potrebbe aver ricevuto un ordine segreto delle autorità."
     actions:
       - canary
   invita:
