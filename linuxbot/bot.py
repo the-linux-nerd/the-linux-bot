@@ -17,6 +17,7 @@ from typing import Any, Callable
 from . import __version__, activity
 from .about import AboutMixin
 from .bans import BanMixin
+from .canary import CanaryMixin
 from .channeladmin import ChannelAdminMixin
 from .channelset import ChannelSettingsMixin
 from .chatlog import ChatLog
@@ -58,7 +59,7 @@ class Channel:
     modes_known: bool = False
 
 
-class Bot(AboutMixin, BanMixin, KarmaMixin, NewsMixin, VideosMixin, SchedulerMixin, ServicesMixin, ChannelSettingsMixin,
+class Bot(AboutMixin, BanMixin, CanaryMixin, KarmaMixin, NewsMixin, VideosMixin, SchedulerMixin, ServicesMixin, ChannelSettingsMixin,
           ChannelAdminMixin):
     def __init__(self, config: Config, clock: Callable[[], float] = time.monotonic,
                  wallclock: Callable[[], float] = time.time):

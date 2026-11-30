@@ -337,6 +337,26 @@ schedules:
       - videos
 ```
 
+## Il warrant canary di Riseup
+
+L'azione `canary` scarica https://riseup.net/canary, verifica la firma del blocco con la chiave di
+Riseup ( impronta `4E0791268F7C67EABE88F1B03043E2B7139A768E`, fissata nel codice e non presa
+dalla pagina ) e controlla che sia stato rifirmato all'ultima scadenza: il primo di febbraio,
+maggio, agosto e novembre, con 14 giorni di tolleranza. Risponde con una riga: 🐤 se è a posto,
+⚠ se la firma non c'è, non è valida o il rinnovo è in ritardo.
+
+- Serve `gpg`; la chiave si scarica la prima volta da keys.openpgp.org in un portachiavi suo
+  ( `~/.cache/linuxbot/canary-gnupg` ).
+- L'esito resta valido 10 minuti: un `!canary` ripetuto non riscarica la pagina.
+
+```yaml
+commands:
+  canary:
+    description: "Verifica il warrant canary di Riseup"
+    actions:
+      - canary
+```
+
 ## Memoria: "seen", chi è passato, messaggi lasciati
 
 Con `memory.enabled: true` il bot salva in un database SQLite (`memory.database`, relativo alla

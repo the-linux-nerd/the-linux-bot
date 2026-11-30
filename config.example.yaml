@@ -972,6 +972,10 @@ commands:
       - kick:
           nick: "{arg1}"
           reason: "{rest}"
+  canary:
+    description: "Verifica il warrant canary di Riseup ( firma e data del rinnovo )"
+    actions:
+      - canary
   invita:
     description: "Invita un utente nel canale e gli spiega come metterlo in autojoin"
     usage: "<nick>"

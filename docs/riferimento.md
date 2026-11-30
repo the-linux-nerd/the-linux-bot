@@ -455,6 +455,7 @@ Senza indicazioni il canale è quello del messaggio e il nick quello di chi l'ha
 | `explain` | `explain: "{args}"` | `{topic, method}`; vuoto = presentazione |
 | `search` | `search: "{args}"` | `{query, providers}` |
 | `news` | `news` | `{to, text}`: la notizia più importante dei feed, mai la stessa nella giornata |
+| `canary` | `canary` | `{to}`: verifica firma e data del warrant canary di Riseup ( serve `gpg` ) |
 | `videos` | `videos` | `{to, text}`: i video nuovi dei canali di `videos.channels`, ognuno una volta sola per canale |
 | `karma_change` | `karma_change: "{arg1}"` | `{nick, delta: 1\|-1, quiet}` |
 | `karma_show` | `karma_show: "{target}"` | `{nick}` |

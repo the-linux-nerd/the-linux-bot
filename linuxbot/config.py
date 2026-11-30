@@ -15,6 +15,7 @@ MATCH_TYPES = ("contains", "word", "exact", "startswith", "regex")
 
 # Azioni supportate: nome -> descrizione breve (usata anche per la documentazione).
 ACTIONS = {
+    "canary": "controlla il warrant canary di Riseup",
     "say": "invia un messaggio (al canale/utente corrente o a 'to')",
     "reply": "alias di say",
     "msg": "alias di say",
