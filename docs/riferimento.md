@@ -324,7 +324,7 @@ un'attività programmata (vedi [funzioni](funzioni.md#notizie-dai-feed)).
 |---|---|---|---|
 | `news.enabled` | sì/no | `false` | attiva l'azione `news` |
 | `news.feeds` | lista | 14 feed Linux e sicurezza (LWN, Phoronix, The Hacker News...) | URL dei feed RSS o Atom |
-| `news.model` | testo | `gpt-5-mini` | modello OpenAI che sceglie e racconta |
+| `news.model` | testo | `gpt-5.4-mini` | modello OpenAI che sceglie e racconta |
 | `news.api_key_file` | percorso | nessuno | file con la chiave OpenAI; vuoto = variabile `OPENAI_API_KEY` |
 | `news.max_age_hours` | ore | `12` | solo le voci uscite nelle ultime N ore |
 | `news.max_candidates` | numero | `80` | voci passate al modello, le più recenti |

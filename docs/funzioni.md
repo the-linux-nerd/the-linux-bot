@@ -288,7 +288,7 @@ il link.
 - Lo stato sta nel database ( chiave `news` ), quindi regge i riavvii.
 - Più canali nella stessa attività ricevono la stessa notizia, con una sola richiesta al modello.
 - Un feed che non risponde si salta; se il modello non trova niente che meriti, il bot tace.
-- Costo: circa 2.000 token in ingresso e 500 in uscita a giro; con `gpt-5-mini` ogni ora dalle
+- Costo: circa 2.000 token in ingresso e 500 in uscita a giro; con `gpt-5.4-mini` ogni ora dalle
   9 alle 22 è meno di un euro al mese.
 
 ```yaml

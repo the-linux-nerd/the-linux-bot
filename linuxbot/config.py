@@ -476,7 +476,7 @@ DEFAULT_NEWS_FEEDS = [
 class NewsConfig:
     enabled: bool = False
     feeds: list[str] = field(default_factory=lambda: list(DEFAULT_NEWS_FEEDS))
-    model: str = "gpt-5-mini"
+    model: str = "gpt-5.4-mini"
     api_key_file: str = ""            # file con la chiave OpenAI; vuoto = variabile OPENAI_API_KEY
     max_age_hours: float = 12.0       # solo le voci uscite nelle ultime N ore
     max_candidates: int = 80          # voci passate al modello, le più recenti
