@@ -31,6 +31,16 @@ log = logging.getLogger("linuxbot.news")
 OPENAI_URL = "https://api.openai.com/v1/chat/completions"
 REUSE_SECONDS = 600     # la stessa scelta vale per tutti i canali dell'attività
 KEEP_DAYS = 7           # i link raccontati si ricordano per una settimana
+TITLE_MAX = 120         # caratteri del titolo
+SUMMARY_MAX = 300       # caratteri dell'abstract: con gli accenti resta sotto i 400 byte di una riga IRC
+
+
+def _one_line(text: str, limit: int) -> str:
+    """Il testo su una riga sola, tagliato a parola intera entro ``limit`` caratteri."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    return text[: limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
 
 INSTRUCTIONS = (
     "Sei la redazione di The Linux Nerd, canale italiano su GNU/Linux, sicurezza informatica e hacking. "
@@ -38,8 +48,8 @@ INSTRUCTIONS = (
     "Linux: vulnerabilità gravi e sfruttate, rilasci importanti, fatti che cambiano il lavoro dei "
     "sistemisti. Non scegliere una notizia che racconta lo stesso fatto di una già raccontata oggi, "
     "anche se viene da un'altra fonte. Scrivi in italiano ( anche il titolo ), tono diretto da "
-    "terminale, senza enfasi: titolo di al massimo 90 caratteri e testo di 2-4 frasi, al massimo "
-    "450 caratteri, con i fatti concreti ( versioni, CVE, cosa fare ). Rispondi solo con JSON: "
+    "terminale, senza enfasi: titolo di al massimo 90 caratteri e testo di una sola frase, al massimo "
+    "200 caratteri, senza a capo, col fatto concreto ( versione, CVE, cosa fare ). Rispondi solo con JSON: "
     '{"scelta": <numero>, "titolo": "...", "testo": "..."}; se nessuna merita, {"scelta": -1}.'
 )
 
@@ -164,8 +174,9 @@ class NewsMixin:
             log.info("Notizie: il modello non ha scelto niente")
             return None
         item = items[choice]
-        return {"title": str(answer.get("titolo") or item["title"]).strip(),
-                "summary": str(answer.get("testo") or "").strip(),
+        # tre righe esatte ( titolo, abstract, link ): niente a capo e abstract dentro una riga IRC
+        return {"title": _one_line(str(answer.get("titolo") or item["title"]), TITLE_MAX),
+                "summary": _one_line(str(answer.get("testo") or item["summary"]), SUMMARY_MAX),
                 "link": item["link"], "source": item["source"]}
 
     async def _news_fetch(self: "Bot") -> dict | None:

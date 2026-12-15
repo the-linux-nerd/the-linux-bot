@@ -481,7 +481,7 @@ class NewsConfig:
     max_age_hours: float = 12.0       # solo le voci uscite nelle ultime N ore
     max_candidates: int = 80          # voci passate al modello, le più recenti
     timeout: float = 15.0             # per feed (la richiesta al modello ha il quadruplo)
-    text: str = "📰 {title}\n{summary}\n🔗 {source}: {link}"
+    text: str = "📰 {title}\n{summary}\n🔗 {link}"
 
 
 def _parse_news(data: dict) -> NewsConfig:

@@ -329,7 +329,7 @@ un'attività programmata (vedi [funzioni](funzioni.md#notizie-dai-feed)).
 | `news.max_age_hours` | ore | `12` | solo le voci uscite nelle ultime N ore |
 | `news.max_candidates` | numero | `80` | voci passate al modello, le più recenti |
 | `news.timeout` | secondi | `15` | per feed; la richiesta al modello ha il quadruplo |
-| `news.text` | testo | `📰 {title}` / `{summary}` / `🔗 {source}: {link}` | messaggio, su tre righe; variabili `{title}`, `{summary}`, `{source}`, `{link}` |
+| `news.text` | testo | `📰 {title}` / `{summary}` / `🔗 {link}` | messaggio, su tre righe esatte ( l'abstract è una frase, al massimo 300 caratteri ); variabili `{title}`, `{summary}`, `{source}`, `{link}` |
 
 ## videos
 

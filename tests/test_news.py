@@ -80,7 +80,7 @@ class ActionTest(unittest.TestCase):
         lines = self.post()
         self.assertEqual(lines, ["PRIVMSG #linux :📰 Uscito Linux 7.1",
                                  "PRIVMSG #linux :Nuovo kernel con novità.",
-                                 "PRIVMSG #linux :🔗 example.org: https://example.org/k71"])
+                                 "PRIVMSG #linux :🔗 https://example.org/k71"])
         self.assertNotIn("Old news", self.calls[0])           # più vecchia di max_age_hours
         self.clock[0] += 3600
         self.assertEqual(self.post(), [])                      # l'unica voce recente è già stata raccontata
