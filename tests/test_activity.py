@@ -7,7 +7,7 @@ from linuxbot import activity
 from linuxbot.__main__ import main
 from linuxbot.memory import Memory
 
-from .helpers import joined, make_bot
+from tests.helpers import joined, make_bot
 
 MEMORY = """
 memory:
